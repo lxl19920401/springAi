@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.springai.mapper.ChatMessageMapper">
+    <!-- 结果映射：数据库下划线 → 实体驼峰 -->
+    <resultMap id="BaseResultMap" type="com.example.springai.entiry.ChatMessage">
+        <id column="id" property="id"/>
+        <result column="conversation_id" property="conversationId" />
+        <result column="content" property="content" />
+        <result column="type" property="type" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, conversation_id, content, type, create_time
+    </sql>
+
+    <select id="selectMessage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chat_message
+        ORDER BY create_time ASC
+    </select>
+    <insert id="addMessage" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chat_message (conversation_id,content,type,create_time)
+        VALUES (#{conversationId}, #{content}, #{type}, NOW())
+    </insert>
+    <update id="updateMessage">
+        UPDATE chat_message
+        <set>
+            <if test="content != null">content = #{content},</if>
+            <if test="type != null">type = #{type},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteMessageById">
+        DELETE FROM chat_message WHERE id = #{id}
+    </delete>
+    <select id="getLastMessages" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chat_message
+        WHERE conversation_id = #{conversationId}
+        ORDER BY create_time ASC
+        LIMIT #{lastN}
+    </select>
+</mapper>

@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: springAi
+  ai:
+    # 核心开关：决定默认走哪个模型。
+    # 想用本地 Ollama 就写 ollama；想切 DeepSeek 就改成 openai
+    model:
+      chat: ollama  # 👈 临时切换这里即可：ollama 或 openai
+    ollama:
+      # Ollama 本地服务的默认地址
+      base-url: http://localhost:11434
+      chat:
+        options:
+          # 这里填你本地用 ollama list 看到的模型名称
+          model: qwen2.5:3b
+          # 可选：对于 1.5b 小模型，适当调低 temperature 可以减少胡言乱语
+          temperature: 0.7
+      embedding:
+        options:
+          model: bge-m3 #“文本向量化（Embedding）”的 AI 模型，它只负责把文字变成数字，不负责聊天。
+      # 2. 新增 DeepSeek 配置（走 OpenAI 兼容协议）
+    openai:
+      api-key:  ${DEEPSEEK_API_KEY} # 👈 填入你申请的 DeepSeek API Key
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+          temperature: 0.7
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024
+        table-name: test_document
+        initialize-schema: false
+  datasource:
+    dynamic:
+      primary: mysql # 设置默认数据源为 MySQL
+      strict: false  # 严格匹配模式，false 表示未匹配到数据源时使用默认数据源
+      datasource:
+        mysql:
+          url: jdbc:mysql://127.0.0.1:3306/test?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+          username: root
+          password: 123456
+          driver-class-name: com.mysql.cj.jdbc.Driver
+        # 你的向量库 (PostgreSQL + pgvector)
+        pgvector:
+          url: jdbc:postgresql://localhost:5432/ai_knowledge
+          username: postgres
+          password: postgres
+          driver-class-name: org.postgresql.Driver
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 练习时打开，方便看 SQL
+  global-config:
+    db-config:
+      id-type: auto
+
